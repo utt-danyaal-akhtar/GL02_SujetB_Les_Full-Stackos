@@ -155,3 +155,14 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Supports de cours et documents sources (non versionnés)
+Cours/
+projet/
+
+# Sauvegardes créées par la commande sync (D-31)
+*.bak
+
+# Documents internes (pas encore poussés)
+DECISIONS.md
+ORGANISATION.md
