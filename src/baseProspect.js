@@ -122,7 +122,8 @@ function formaterBaseProspect(registre) {
     }
   }
   lignes.push('END');
-  return `${lignes.join('\n')}\n`;
+  // Fins de ligne Windows, comme les fichiers de référence (ENF-03)
+  return `${lignes.join('\r\n')}\r\n`;
 }
 
 // Réécrit un fichier .bp ; copie d'abord l'ancien en .bak s'il existe

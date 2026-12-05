@@ -2,7 +2,12 @@
 
 const fs = require('fs');
 const path = require('path');
-const { parseBaseProspect, lireFichiersBP } = require('../src/baseProspect');
+const os = require('os');
+const {
+  parseBaseProspect, lireFichiersBP, formaterBaseProspect, ecrireBaseProspect,
+} = require('../src/baseProspect');
+const Registre = require('../src/Registre');
+const { creerProspect } = require('../src/Prospect');
 
 const DATA = path.join(__dirname, '..', 'data');
 const lire = (nom) => fs.readFileSync(path.join(DATA, nom), 'utf8');
@@ -87,5 +92,66 @@ describe('BaseProspect - cas d\'erreur', () => {
 
   it('signale un fichier introuvable', () => {
     expect(() => lireFichiersBP(['data/inexistant.bp'])).toThrowError(/introuvable/);
+  });
+});
+
+describe('BaseProspect - écriture', () => {
+  const registreExemple = () => new Registre(
+    [creerProspect({ nom: 'Balin', prenom: 'Noemie', domaine: 'Permanence Téléphonique', telephone1: '0325487612' })],
+    ['Cession et transmission entreprise'],
+  );
+
+  it('écrit les sections, les champs dans l\'ordre et END', () => {
+    const texte = formaterBaseProspect(registreExemple());
+    expect(texte).toBe([
+      '### Domaine : Cession et transmission entreprise',
+      '### Domaine : Permanence Téléphonique',
+      'Nom : Balin',
+      'Prénom : Noemie',
+      'Entreprise :',
+      'Fonction :',
+      'Email :',
+      'Téléphone1 : 0325487612',
+      'Téléphone2 :',
+      'Remarque :',
+      'END',
+      '',
+    ].join('\r\n'));
+  });
+
+  it('utilise des fins de ligne Windows (ENF-03)', () => {
+    const texte = formaterBaseProspect(registreExemple());
+    expect(texte.split('\n').every((l, i, t) => i === t.length - 1 || l.endsWith('\r'))).toBeTrue();
+  });
+
+  it('relit sans perte ce qu\'elle a écrit, sur toutes les données de data/', () => {
+    const avant = lireFichiersBP(tousLesFichiers()).registre;
+    const apres = parseBaseProspect(formaterBaseProspect(avant));
+    expect(apres.erreurs).toEqual([]);
+    expect(apres.registre.domaines()).toEqual(avant.domaines());
+    expect(apres.registre.tous()).toEqual(avant.tous());
+  });
+
+  describe('dans un fichier', () => {
+    let dossier;
+    beforeEach(() => { dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'bp-')); });
+    afterEach(() => { fs.rmSync(dossier, { recursive: true, force: true }); });
+
+    it('crée le fichier sans sauvegarde s\'il n\'existait pas', () => {
+      const chemin = path.join(dossier, 'base.bp');
+      const resultat = ecrireBaseProspect(registreExemple(), chemin);
+      expect(resultat.sauvegarde).toBeNull();
+      expect(fs.existsSync(chemin)).toBeTrue();
+      expect(fs.existsSync(`${chemin}.bak`)).toBeFalse();
+    });
+
+    it('copie l\'ancien fichier en .bak avant de le réécrire (D-31)', () => {
+      const chemin = path.join(dossier, 'base.bp');
+      fs.writeFileSync(chemin, 'ancien contenu');
+      const resultat = ecrireBaseProspect(registreExemple(), chemin);
+      expect(resultat.sauvegarde).toBe(`${chemin}.bak`);
+      expect(fs.readFileSync(`${chemin}.bak`, 'utf8')).toBe('ancien contenu');
+      expect(fs.readFileSync(chemin, 'utf8')).toContain('Nom : Balin');
+    });
   });
 });
