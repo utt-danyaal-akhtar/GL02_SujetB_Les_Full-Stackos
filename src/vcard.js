@@ -212,4 +212,65 @@ function parseVCard(texte) {
   return { prospects, erreurs, avertissements };
 }
 
-module.exports = { parseVCard };
+// --- Écriture ---
+
+const VERSION_ECRITE = '4.0';
+const OCTETS_PAR_LIGNE = 75; // RFC 6350 §3.2 : lignes de 75 octets au plus, sans le CRLF
+
+// Échappe un texte pour une valeur vCard : \ , ; et retour à la ligne (RFC 6350 §3.4)
+function echapper(texte) {
+  return String(texte ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;')
+    .replace(/\r\n|\n|\r/g, '\\n');
+}
+
+// Coupe une ligne trop longue en morceaux de 75 octets au plus ; chaque suite commence
+// par un espace (RFC 6350 §3.2). On coupe entre deux caractères, jamais au milieu d'un "é".
+function plierLigne(ligne) {
+  const morceaux = [];
+  let courant = '';
+  let octets = 0;
+  for (const c of ligne) {
+    const taille = Buffer.byteLength(c, 'utf8');
+    if (octets + taille > OCTETS_PAR_LIGNE) {
+      morceaux.push(courant);
+      courant = ' ';
+      octets = 1;
+    }
+    courant += c;
+    octets += taille;
+  }
+  morceaux.push(courant);
+  return morceaux;
+}
+
+// Transforme une fiche en lignes vCard 4.0 ; les champs vides ne sont pas écrits
+function prospectVersCarte(p) {
+  const lignes = [
+    'BEGIN:VCARD',
+    `VERSION:${VERSION_ECRITE}`,
+    `FN:${echapper(`${p.prenom} ${p.nom}`.trim())}`,
+    `N:${echapper(p.nom)};${echapper(p.prenom)};;;`,
+  ];
+  if (p.entreprise) lignes.push(`ORG:${echapper(p.entreprise)}`);
+  if (p.fonction) lignes.push(`TITLE:${echapper(p.fonction)}`);
+  if (p.email) lignes.push(`EMAIL:${echapper(p.email)}`);
+  for (const tel of [p.telephone1, p.telephone2]) {
+    if (tel) lignes.push(`TEL;VALUE=uri:tel:${tel}`);
+  }
+  if (p.remarque) lignes.push(`NOTE:${echapper(p.remarque)}`);
+  // Le domaine devient la catégorie : c'est là que parseVCard le relit
+  lignes.push(`CATEGORIES:${echapper(p.domaine)}`);
+  lignes.push('END:VCARD');
+  return lignes;
+}
+
+// Écrit des fiches au format vCard 4.0 (EF-05, SD3) : une carte par fiche, fins de ligne CRLF
+function ecrireVCard(prospects) {
+  const lignes = prospects.flatMap(prospectVersCarte).flatMap(plierLigne);
+  return `${lignes.join('\r\n')}\r\n`;
+}
+
+module.exports = { parseVCard, ecrireVCard };
