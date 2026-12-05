@@ -98,4 +98,39 @@ function lireFichiersBP(chemins) {
   return { registre, erreurs };
 }
 
-module.exports = { parseBaseProspect, lireFichiersBP };
+// Ordre et libellés des champs écrits pour chaque fiche (comme dans data/)
+const CHAMPS_ECRITS = [
+  ['nom', 'Nom'],
+  ['prenom', 'Prénom'],
+  ['entreprise', 'Entreprise'],
+  ['fonction', 'Fonction'],
+  ['email', 'Email'],
+  ['telephone1', 'Téléphone1'],
+  ['telephone2', 'Téléphone2'],
+  ['remarque', 'Remarque'],
+];
+
+// Transforme un registre en texte .bp ; les domaines vides gardent leur section (D-21)
+function formaterBaseProspect(registre) {
+  const lignes = [];
+  for (const domaine of registre.domaines()) {
+    lignes.push(`### Domaine : ${domaine}`);
+    for (const p of registre.parDomaine(domaine)) {
+      for (const [champ, libelle] of CHAMPS_ECRITS) {
+        lignes.push(`${libelle} : ${p[champ] ?? ''}`.trimEnd());
+      }
+    }
+  }
+  lignes.push('END');
+  return `${lignes.join('\n')}\n`;
+}
+
+// Réécrit un fichier .bp avec le contenu du registre
+function ecrireBaseProspect(registre, chemin) {
+  fs.writeFileSync(chemin, formaterBaseProspect(registre), 'utf8');
+  return { chemin };
+}
+
+module.exports = {
+  parseBaseProspect, lireFichiersBP, formaterBaseProspect, ecrireBaseProspect,
+};
