@@ -167,3 +167,45 @@ describe('vCard - rejets (EF-04)', () => {
     expect(() => parseVCard('')).toThrowError(/inexploitable/);
   });
 });
+
+describe('vCard - écriture (D-51)', () => {
+  const { ecrireVCard } = require('../src/vcard');
+  const { creerProspect } = require('../src/Prospect');
+
+  it('écrit les lignes dans l\'ordre de la grammaire du CdC', () => {
+    const p = creerProspect({
+      nom: 'Parc', prenom: 'Marie', domaine: 'Portiques de sécurité', entreprise: 'OpenClose',
+      fonction: 'Responsable export', email: 'marie.parc@direct.com.uk',
+      telephone1: '0998099877', telephone2: '0612000033', remarque: '10/09/25 - Prise de contact',
+    });
+    expect(ecrireVCard([p])).toBe([
+      'BEGIN:VCARD',
+      'VERSION:4.0',
+      'N:Parc;Marie;;;',
+      'FN:Marie Parc',
+      'CATEGORIES:Portiques de sécurité',
+      'ORG:OpenClose',
+      'TITLE:Responsable export',
+      'TEL:0998099877',
+      'TEL:0612000033',
+      'EMAIL:marie.parc@direct.com.uk',
+      'NOTE:10/09/25 - Prise de contact',
+      'END:VCARD',
+      '',
+    ].join('\r\n'));
+  });
+
+  it('n\'écrit pas les champs vides', () => {
+    const texte = ecrireVCard([creerProspect({ nom: 'Snok', prenom: 'Jim', domaine: 'Transport' })]);
+    expect(texte).not.toMatch(/ORG|TITLE|TEL|EMAIL|NOTE/);
+  });
+
+  it('échappe les virgules, points-virgules et barres obliques inverses', () => {
+    const B = String.fromCharCode(92); // barre oblique inverse
+    const texte = ecrireVCard([creerProspect({
+      nom: 'Smith', prenom: 'Dan', domaine: 'Transport', entreprise: 'Air;Pack', remarque: `OK, voir C:${B}dossier`,
+    })]);
+    expect(texte).toContain(`ORG:Air${B};Pack`);
+    expect(texte).toContain(`NOTE:OK${B}, voir C:${B}${B}dossier`);
+  });
+});

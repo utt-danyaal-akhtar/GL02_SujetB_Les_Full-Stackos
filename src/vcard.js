@@ -247,22 +247,23 @@ function plierLigne(ligne) {
 }
 
 // Transforme une fiche en lignes vCard 4.0 ; les champs vides ne sont pas écrits
+// Ordre imposé par la grammaire du CdC : N, FN, CATEGORIES, puis les champs facultatifs (D-51)
 function prospectVersCarte(p) {
   const lignes = [
     'BEGIN:VCARD',
     `VERSION:${VERSION_ECRITE}`,
-    `FN:${echapper(`${p.prenom} ${p.nom}`.trim())}`,
     `N:${echapper(p.nom)};${echapper(p.prenom)};;;`,
+    `FN:${echapper(`${p.prenom} ${p.nom}`.trim())}`,
+    `CATEGORIES:${echapper(p.domaine)}`,
   ];
   if (p.entreprise) lignes.push(`ORG:${echapper(p.entreprise)}`);
   if (p.fonction) lignes.push(`TITLE:${echapper(p.fonction)}`);
-  if (p.email) lignes.push(`EMAIL:${echapper(p.email)}`);
+  // Format du CdC : "TEL:" suivi du numéro
   for (const tel of [p.telephone1, p.telephone2]) {
-    if (tel) lignes.push(`TEL;VALUE=uri:tel:${tel}`);
+    if (tel) lignes.push(`TEL:${tel}`);
   }
+  if (p.email) lignes.push(`EMAIL:${echapper(p.email)}`);
   if (p.remarque) lignes.push(`NOTE:${echapper(p.remarque)}`);
-  // Le domaine devient la catégorie : c'est là que parseVCard le relit
-  lignes.push(`CATEGORIES:${echapper(p.domaine)}`);
   lignes.push('END:VCARD');
   return lignes;
 }
