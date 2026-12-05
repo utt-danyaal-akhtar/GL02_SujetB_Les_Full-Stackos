@@ -1,18 +1,16 @@
 #!/usr/bin/env node
+const fs = require("fs");
 const { program } = require("@caporal/core");
 const { version, description } = require("./package.json");
+const { lireFichiersBP } = require("./src/baseProspect");
+const { exporterVCard } = require("./src/export");
 
 program
   .name("baseprospect")
   .version(version)
   .description(description);
 
-// Les commandes (sync, doublons, export, vue d'ensemble, chronologie)
-// seront ajoutées ici avec program.command(...)
-
-const fs = require("fs");
-const { lireFichiersBP } = require("./src/baseProspect");
-const { exporterVCard } = require("./src/export");
+// Commandes : sync, doublons, export, vue-ensemble, chronologie (D-80)
 
 // EF-05 / SD3 : export vCard des prospects d'un ou plusieurs domaines (D-50 à D-53)
 program
