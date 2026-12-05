@@ -125,10 +125,16 @@ function formaterBaseProspect(registre) {
   return `${lignes.join('\n')}\n`;
 }
 
-// Réécrit un fichier .bp avec le contenu du registre
+// Réécrit un fichier .bp ; copie d'abord l'ancien en .bak s'il existe
+// Renvoie { chemin, sauvegarde } (sauvegarde = null si rien à sauvegarder)
 function ecrireBaseProspect(registre, chemin) {
+  let sauvegarde = null;
+  if (fs.existsSync(chemin)) {
+    sauvegarde = `${chemin}.bak`;
+    fs.copyFileSync(chemin, sauvegarde);
+  }
   fs.writeFileSync(chemin, formaterBaseProspect(registre), 'utf8');
-  return { chemin };
+  return { chemin, sauvegarde };
 }
 
 module.exports = {
