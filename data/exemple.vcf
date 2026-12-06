@@ -1,0 +1,49 @@
+BEGIN:VCARD
+VERSION:4.0
+N:Martin;Julie;;;
+FN:Julie Martin
+CATEGORIES:Transport (fret et express)
+ORG:TransExpress
+TITLE:Responsable logistique
+TEL;TYPE=cell:06 45 12 78 90
+EMAIL;TYPE=work:j.martin@transexpress.fr
+NOTE:28/11/26 - Premier contact au salon\, à rappeler
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+N:Balin;Noemie;;;
+FN:Noemie Balin
+CATEGORIES:Permanence Téléphonique
+ORG:infoTel
+TITLE:Manager
+TEL:0325487612
+TEL;TYPE=cell:0698765432
+EMAIL:noemie.balin@infotel.fr
+NOTE:02/12/26 - Relance téléphonique, intéressée par une offre
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+N:Smith;Dan;;;
+FN:Dan Smith
+CATEGORIES:Boissons et fontaine à eau
+ORG:Sodexim
+TEL:0612001133
+NOTE:03/12/26 - Rendez-vous fixé pour la signature
+END:VCARD
+BEGIN:VCARD
+VERSION:4.0
+N:Durand;Paul;;;
+FN:Paul Durand
+TEL:0611223344
+NOTE:01/12/26 - Contact sans secteur
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+N:Leroy;Sophie;;;
+FN:Sophie Leroy
+CATEGORIES:Nettoyage de locaux
+ORG:NetPro Services
+TEL;CELL:07 12 34 56 78
+NOTE:30/11/26 - Demande de devis pour l'entretien de bureaux sur trois sites
+  différents en région parisienne
+END:VCARD

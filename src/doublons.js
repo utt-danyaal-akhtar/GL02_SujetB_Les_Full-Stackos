@@ -2,7 +2,9 @@
 // La détection est faite par preparerImport (import.js) ; ce module applique les choix du responsable.
 'use strict';
 
-const { CHAMPS, creerProspect, fusionnerRemarques } = require('./Prospect');
+const {
+  CHAMPS, LIBELLES, creerProspect, fusionnerRemarques,
+} = require('./Prospect');
 
 const DECISIONS = ['garder-base', 'garder-vcard', 'fusionner', 'attente'];
 
@@ -43,4 +45,30 @@ function appliquerDecision(base, doublon, decision) {
   return resultat;
 }
 
-module.exports = { DECISIONS, fusionner, appliquerDecision };
+// Lignes de texte d'une fiche : seulement les champs remplis
+function lignesFiche(p) {
+  return CHAMPS
+    .filter((c) => p[c])
+    .map((c) => `${LIBELLES[c]} : ${p[c]}`);
+}
+
+// Présente un doublon pour le responsable (SD2) : la fiche du vCard puis les fiches de la base.
+// Renvoie du texte ; l'affichage est fait par index.js (ENF-01).
+function formaterDoublon(doublon, numero, total) {
+  const { importe, existants } = doublon;
+  const lignes = [`Doublon ${numero}/${total} : ${importe.nom} ${importe.prenom} (${importe.domaine})`];
+  lignes.push('  Fiche du vCard :');
+  lignes.push(...lignesFiche(importe).map((l) => `    ${l}`));
+  existants.forEach((p, i) => {
+    const titre = existants.length > 1
+      ? `Fiche ${i + 1}/${existants.length} dans BaseProspect${i === 0 ? ' (celle qui sera modifiée)' : ''}`
+      : 'Fiche dans BaseProspect';
+    lignes.push(`  ${titre} :`);
+    lignes.push(...lignesFiche(p).map((l) => `    ${l}`));
+  });
+  return lignes.join('\n');
+}
+
+module.exports = {
+  DECISIONS, fusionner, appliquerDecision, formaterDoublon,
+};

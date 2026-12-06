@@ -126,3 +126,21 @@ describe('Doublons - avec l\'import (preparerImport)', () => {
     expect(resultat[1].email).toBe('dan.smith@sodexim.fr');
   });
 });
+
+describe('Doublons - présentation au responsable', () => {
+  const { formaterDoublon } = require('../src/doublons');
+
+  it('affiche la fiche du vCard puis celle de la base, sans les champs vides', () => {
+    const texte = formaterDoublon({ importe: smithVcard(), existants: [smithBase()] }, 1, 3);
+    expect(texte.split('\n')[0]).toBe('Doublon 1/3 : SMITH dan (boissons et fontaine a eau)');
+    expect(texte).toContain('  Fiche du vCard :\n    Nom : SMITH');
+    expect(texte).toContain('  Fiche dans BaseProspect :\n    Nom : Smith');
+    expect(texte).not.toContain('Fonction : \n');
+  });
+
+  it('numérote les fiches existantes et indique celle qui sera modifiée (D-46)', () => {
+    const texte = formaterDoublon({ importe: smithVcard(), existants: [smithBase(), smithBase()] }, 1, 1);
+    expect(texte).toContain('Fiche 1/2 dans BaseProspect (celle qui sera modifiée) :');
+    expect(texte).toContain('Fiche 2/2 dans BaseProspect :');
+  });
+});
