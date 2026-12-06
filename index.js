@@ -231,8 +231,8 @@ program
   .command("sync", "Importer un fichier vCard dans BaseProspect, avec arbitrage des doublons")
   .argument("<vcard>", "Fichier vCard (.vcf) exporté du smartphone")
   .argument("<base>", "Fichier BaseProspect (.bp) à mettre à jour")
-  .option("--responsable <nom>", "Nom du responsable qui arbitre les doublons (D-44)")
-  .option("--sans-arbitrage", "Ne pose aucune question : les doublons restent en attente (D-43)")
+  .option("--responsable <nom>", "Nom du responsable qui arbitre les doublons")
+  .option("--sans-arbitrage", "Ne pose aucune question : les doublons restent en attente")
   .action(async ({ args, options, logger }) => {
     const { registre, vcard, importation } = preparerSynchronisation(args.vcard, [args.base], logger);
     const doublons = importation.enAttente;

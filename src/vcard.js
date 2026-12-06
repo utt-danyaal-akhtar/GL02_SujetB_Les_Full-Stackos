@@ -142,12 +142,13 @@ function carteVersProspect(carte) {
     }
   }
 
-  if (!aUnN) erreurs.push('Propriété N absente : Nom et Prénom obligatoires (D-14)');
+  // D-14 : sans N, la carte est rejetée ; D-13 : une seule catégorie gardée ; D-04 : deux téléphones au plus
+  if (!aUnN) erreurs.push('Propriété N absente : Nom et Prénom obligatoires');
   if (categories.length > 1) {
-    avertissements.push(`Plusieurs catégories (${categories.join(', ')}) : seule "${categories[0]}" est gardée (D-13)`);
+    avertissements.push(`Plusieurs catégories (${categories.join(', ')}) : seule "${categories[0]}" est gardée`);
   }
   if (telephones.length > 2) {
-    avertissements.push(`${telephones.length} téléphones : seuls les 2 premiers sont gardés (D-04)`);
+    avertissements.push(`${telephones.length} téléphones : seuls les 2 premiers sont gardés`);
   }
 
   const prospect = creerProspect({
