@@ -44,6 +44,18 @@ describe('Commandes statistiques - EF-07 et EF-08', () => {
         expect(resultat.status).toBe(1);
     });
 
+    it('D-63 : retourne une erreur si aucune donnée n\'est exploitable', () => {
+
+        // Fichier qui ne contient que des sections vides
+        const resultat = executerCommande([
+            'vue-ensemble',
+            'data/CessionEtTransmissionEntreprise.bp'
+        ]);
+
+        expect(resultat.status).toBe(1);
+        expect(resultat.stdout + resultat.stderr).toContain('Aucune donnée exploitable');
+    });
+
     it('D-70 : affiche la chronologie de Smith Dan', () => {
 
         const resultat = executerCommande([

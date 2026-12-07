@@ -52,6 +52,11 @@ program
       logger.warn(`${e.fichier} ligne ${e.ligne} : ${e.message}`);
     }
 
+    // SD4 (erreurs) : aucune fiche valide dans les fichiers lus
+    if (registre.taille() === 0) {
+      throw new Error("Aucune donnée exploitable : aucune fiche prospect dans les fichiers lus");
+    }
+
     const resultats = vueEnsemble(
       registre.tous(),
       registre.domaines(),
